@@ -3,6 +3,7 @@ import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions
 
 import { FeedbackPressable } from '../FeedbackPressable';
 import { GuideTargetRect } from '../../features/guide/guideTargets';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { colors, shadows, typography } from '../../theme/tokens';
 
 // Presentational pieces of the walkthrough spotlight, shared by every container
@@ -24,8 +25,13 @@ export interface GuideHole extends GuideTargetRect {}
 export function Spotlight({ hole, radius }: { hole: GuideHole | null; radius: number | 'pill' }) {
   const pulse = useRef(new Animated.Value(0)).current;
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
 
+  // Two breaths to catch the eye, then the ring holds still while the step is
+  // read (2026-12-04: a tester could not read the tour with it breathing on);
+  // none at all when the phone asks for less motion.
   useEffect(() => {
+    if (reduceMotion !== false) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
@@ -41,10 +47,11 @@ export function Spotlight({ hole, radius }: { hole: GuideHole | null; radius: nu
           useNativeDriver: Platform.OS !== 'web',
         }),
       ]),
+      { iterations: 2 },
     );
     loop.start();
     return () => loop.stop();
-  }, [pulse]);
+  }, [pulse, reduceMotion]);
 
   if (!hole) {
     return <View testID="spotlight.scrim" style={[StyleSheet.absoluteFill, { backgroundColor: SCRIM_COLOR }]} />;

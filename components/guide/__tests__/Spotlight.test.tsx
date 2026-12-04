@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react-native';
-import { Dimensions, StyleSheet } from 'react-native';
+import { act, render } from '@testing-library/react-native';
+import { AccessibilityInfo, Animated, Dimensions, StyleSheet } from 'react-native';
 
 import { Spotlight } from '../spotlightParts';
 
@@ -27,6 +27,24 @@ describe('Spotlight', () => {
     expect(scrim.transform).toBeDefined();
     expect(scrim.transform[0].scale).toBe(ring.transform[0].scale);
     expect(scrim.borderRadius - scrim.borderWidth).toBe(16);
+  });
+
+  // 2026-12-04: a tester could not read the tour with the ring breathing on.
+  it('breathes twice and then holds still', async () => {
+    const loop = jest.spyOn(Animated, 'loop');
+    await render(<Spotlight hole={hole} radius={16} />);
+    await act(async () => {});
+    expect(loop).toHaveBeenCalledWith(expect.anything(), { iterations: 2 });
+    loop.mockRestore();
+  });
+
+  it('does not breathe at all when the phone asks for less motion', async () => {
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValueOnce(true);
+    const loop = jest.spyOn(Animated, 'loop');
+    await render(<Spotlight hole={hole} radius={16} />);
+    await act(async () => {});
+    expect(loop).not.toHaveBeenCalled();
+    loop.mockRestore();
   });
 
   it('falls back to a plain full scrim without a target', async () => {

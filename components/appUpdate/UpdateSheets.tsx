@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GradientButton } from '../GradientButton';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ReleaseNotes } from '../../lib/appVersion';
+import { useCoversScreen } from '../../store/screenCoverStore';
 import { WIDE_LAYOUT_MIN_WIDTH } from '../../theme/layout';
 import { colors, radius } from '../../theme/tokens';
 
@@ -61,6 +62,7 @@ export function SheetShell({
   placement = 'bottom',
 }: SheetShellProps) {
   const insets = useSafeAreaInsets();
+  useCoversScreen(visible);
   // A sheet pinned to the full width of a browser window is a band, not a
   // sheet. Same breakpoint and the same answer as the sign-in sheet (D-151).
   const { width: windowWidth } = useWindowDimensions();

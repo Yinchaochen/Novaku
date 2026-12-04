@@ -28,6 +28,7 @@ import {
 import { isMerchant, type ShopKind } from '../features/merchants/useMerchants';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useAuthStore } from '../store/authStore';
+import { useCoversScreen } from '../store/screenCoverStore';
 
 // One question per screen: where, why, how long.
 type Step = 'city' | 'intent' | 'stage';
@@ -72,6 +73,7 @@ export function OnboardingModal({
   const setUser = useAuthStore((state) => state.setUser);
   const updateProfile = useUpdateProfile();
   const resolveCity = useResolveCityFromCoordinates();
+  useCoversScreen(visible);
 
   const [step, setStep] = useState<Step>('city');
   const stepRef = useRef(step);

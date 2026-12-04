@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GuideStepCard, Spotlight } from './spotlightParts';
 import { useLanguage } from '../../context/LanguageContext';
 import { GuideTargetRect, measureNode, toOverlayRect } from '../../features/guide/guideTargets';
+import { useCoversScreen } from '../../store/screenCoverStore';
 
 // Registry-agnostic spotlight container: the caller hands in a measure fn for
 // the currently highlighted control and the copy for the step. Used by the
@@ -130,6 +131,7 @@ export function SpotlightOverlay({
   const [overlayBox, setOverlayBox] = useState<GuideTargetRect | null>(null);
   const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
   const [cardHeight, setCardHeight] = useState(0);
+  useCoversScreen(visible);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -199,7 +201,8 @@ export function SpotlightOverlay({
       testID={testID}
     >
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Spotlight hole={hole} radius={ringRadius} />
+        {/* Keyed by step so the ring breathes again on each new control. */}
+        <Spotlight key={stepKey} hole={hole} radius={ringRadius} />
       </View>
       <GuideStepCard
         testID={cardTestID}

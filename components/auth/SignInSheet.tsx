@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, View, useWindowDimensions } from 'react-n
 
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuthStore } from '../../store/authStore';
+import { useCoversScreen } from '../../store/screenCoverStore';
 import { useSignInPromptStore } from '../../store/signInPromptStore';
 import { AUTH_FORM_MAX_WIDTH } from '../../theme/layout';
 import { colors } from '../../theme/tokens';
@@ -32,6 +33,7 @@ export function SignInSheet() {
   useEffect(() => {
     if (visible && isAuthenticated) resolve();
   }, [visible, isAuthenticated, resolve]);
+  useCoversScreen(visible);
 
   // Mounted only while open: on the web a Modal's layer is created when it
   // mounts, so one mounted at app start sat under any sheet opened later —

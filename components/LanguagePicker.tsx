@@ -13,6 +13,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { FeedbackPressable } from './FeedbackPressable';
 import { findLanguage, Language, LANGUAGES } from '../lib/languages';
+import { useCoversScreen } from '../store/screenCoverStore';
 import { colors, fontFamily, radius, shadows, spacing } from '../theme/tokens';
 
 interface Props {
@@ -25,6 +26,7 @@ interface Props {
 export function LanguagePicker({ currentCode, onSelect, tone = 'onColor' }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  useCoversScreen(open);
   const { t } = useLanguage();
 
   const current = findLanguage(currentCode);

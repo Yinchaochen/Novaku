@@ -5,6 +5,7 @@ import { Modal, Platform, Pressable, Text, View, useWindowDimensions } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLanguage } from '../context/LanguageContext';
+import { useCoversScreen } from '../store/screenCoverStore';
 import { colors, fontFamily, radius, shadows, spacing } from '../theme/tokens';
 import { FeedbackPressable } from './FeedbackPressable';
 
@@ -32,6 +33,7 @@ export function ActionSheet({ visible, title, actions, onClose }: Props) {
   const { width } = useWindowDimensions();
   const sheetWidth = Math.min(width - spacing.lg * 2, 520);
   const pendingAction = useRef<(() => void) | null>(null);
+  useCoversScreen(visible);
 
   const runAction = (action: ActionSheetAction) => {
     // iOS can't present a new Modal while this one is still dismissing
