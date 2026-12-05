@@ -40,6 +40,7 @@ import { useSocialGuide } from '../../features/guide/useSocialGuide';
 import { useAuthStore } from '../../store/authStore';
 import { colors, shadows } from '../../theme/tokens';
 import { formatDisplayLocation } from '../../lib/displayLocation';
+import { BUDDY_VISIBLE } from '../../lib/hiddenFeatures';
 import { firstUrl } from '../../lib/links';
 import { compressImageForUpload } from '../../lib/imageCompression';
 import { resolveMediaUrl } from '../../lib/media';
@@ -531,7 +532,8 @@ export default function SocialScreen() {
   const user = useAuthStore((state) => state.user);
   const socialQuery = useSocialOverview();
   const [conversationOrigin, setConversationOrigin] = useState<'social' | 'buddy_post'>('social');
-  const conversationsQuery = useConversations(conversationOrigin);
+  // With Buddy hidden there is one list, so it asks for chats of both origins.
+  const conversationsQuery = useConversations(BUDDY_VISIBLE ? conversationOrigin : undefined);
   const acceptFriendRequest = useAcceptFriendRequest();
   const declineFriendRequest = useDeclineFriendRequest();
   const createGroup = useCreateSocialGroup();
@@ -688,8 +690,9 @@ export default function SocialScreen() {
     const map: Record<string, ChatConversation> = {};
     for (const conv of conversationsQuery.data ?? []) {
       map[conv.id] = conv;
-      // Index by other_user_id and group_id for easy lookup
-      if (conv.other_user_id) map[`direct:${conv.other_user_id}`] = conv;
+      // Index by other_user_id and group_id for easy lookup. A friend's row is the
+      // friend chat, never a Buddy-post chat with the same person.
+      if (conv.other_user_id && conv.origin_type !== 'buddy_post') map[`direct:${conv.other_user_id}`] = conv;
       if (conv.group_id) map[`group:${conv.group_id}`] = conv;
       if (conv.type === 'self') map['self'] = conv;
     }
@@ -765,7 +768,7 @@ export default function SocialScreen() {
   // not derived from the friends list. These are 1-on-1 chats started by tapping
   // "联系 ta" on a buddy post — no friending required.
   const buddyConversations = useMemo<ConversationItem[]>(() => {
-    if (conversationOrigin !== 'buddy_post') return [];
+    if (BUDDY_VISIBLE && conversationOrigin !== 'buddy_post') return [];
     return (conversationsQuery.data ?? [])
       .filter((conv) => conv.type === 'direct' && conv.origin_type === 'buddy_post')
       .map((conv) => ({
@@ -785,7 +788,8 @@ export default function SocialScreen() {
     if (conversationOrigin === 'buddy_post') {
       return buddyConversations;
     }
-    return [selfConversation, ...directConversations, ...groupConversations];
+    // Empty unless Buddy is hidden; then its chats close the one list.
+    return [selfConversation, ...directConversations, ...groupConversations, ...buddyConversations];
   }, [conversationOrigin, buddyConversations, directConversations, groupConversations, selfConversation]);
 
   // MS-16: merge the local send outbox (pending/failed optimistic messages)
@@ -890,7 +894,7 @@ export default function SocialScreen() {
     // If the caller specified which origin (Friends vs Buddy) the conversation
     // lives under, flip the tab first so the `conversations` memo recomputes
     // against the right source list. The effect will re-run with the new tab.
-    if (openIntent.origin && openIntent.origin !== conversationOrigin) {
+    if (BUDDY_VISIBLE && openIntent.origin && openIntent.origin !== conversationOrigin) {
       setConversationOrigin(openIntent.origin);
       return;
     }
@@ -1409,6 +1413,7 @@ export default function SocialScreen() {
           ) : null}
 
           <SectionTitle>{t.social.title}</SectionTitle>
+          {BUDDY_VISIBLE ? (
           <SocialGuideAnchor step="list_tabs" style={{ marginHorizontal: 20, marginBottom: 10 }}>
           <View
             style={{
@@ -1443,6 +1448,7 @@ export default function SocialScreen() {
             })}
           </View>
           </SocialGuideAnchor>
+          ) : null}
           <View
             style={{
               marginHorizontal: 20,

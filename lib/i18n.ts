@@ -27,6 +27,7 @@ export type Translations = {
     entry_label: string;
     list_intro_title: string;
     list_intro_body: string;
+    list_intro_body_no_buddy: string;
     list_tabs_title: string;
     list_tabs_body: string;
     list_self_chat_title: string;

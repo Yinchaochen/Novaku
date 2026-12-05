@@ -8,6 +8,7 @@
     "entry_label": "新手引导",
     "list_intro_title": "Social 是您的消息中心",
     "list_intro_body": "所有对话都在这里：加过的好友，还有您从 Buddy 帖子联系上的人。",
+    "list_intro_body_no_buddy": "所有对话都在这里：加过的好友，还有您的群组。",
     "list_tabs_title": "Friends 和 Buddy 是两条线",
     "list_tabs_body": "Friends 放好友聊天和群聊；Buddy 只放从 Buddy 帖子「联系 ta」开始的一对一聊天，不用先加好友。",
     "list_self_chat_title": "只有您看得到的笔记本",

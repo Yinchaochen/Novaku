@@ -13,6 +13,7 @@ import {
   socialStepPosition,
 } from '../../features/guide/socialGuide';
 import { useSocialGuide } from '../../features/guide/useSocialGuide';
+import { BUDDY_VISIBLE } from '../../lib/hiddenFeatures';
 
 // Copy lives in i18n under social_guide.<step>_{title,body}; keyed explicitly so
 // a missing step is a type error rather than a blank card. The four group_chat
@@ -24,7 +25,7 @@ function stepCopy(
 ): { title: string; body: string } {
   const g = t.social_guide;
   const map: Record<SocialGuideStep, { title: string; body: string }> = {
-    list_intro: { title: g.list_intro_title, body: g.list_intro_body },
+    list_intro: { title: g.list_intro_title, body: BUDDY_VISIBLE ? g.list_intro_body : g.list_intro_body_no_buddy },
     list_tabs: { title: g.list_tabs_title, body: g.list_tabs_body },
     list_self_chat: { title: g.list_self_chat_title, body: g.list_self_chat_body },
     list_create: { title: g.list_create_title, body: g.list_create_body },

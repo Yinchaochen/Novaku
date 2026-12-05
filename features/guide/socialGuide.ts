@@ -1,3 +1,4 @@
+import { BUDDY_VISIBLE } from '../../lib/hiddenFeatures';
 import { type ChapterStepMeta, createChapteredGuide } from './chapteredGuide';
 
 // Social walkthrough: one chapter per surface, each armed when the user first
@@ -54,7 +55,8 @@ export const SOCIAL_GUIDE_STEPS: SocialGuideStepMeta[] = [
   // The opening step has no target on purpose: a plain scrim + centred card
   // says what this tab is before pointing at anything.
   { id: 'list_intro', chapter: 'list', ringRadius: 24 },
-  { id: 'list_tabs', chapter: 'list', ringRadius: 'pill' },
+  // The Friends / Buddy switch is hidden with Buddy (lib/hiddenFeatures.ts).
+  ...(BUDDY_VISIBLE ? [{ id: 'list_tabs', chapter: 'list', ringRadius: 'pill' } as const] : []),
   { id: 'list_self_chat', chapter: 'list', ringRadius: 22 },
   { id: 'list_create', chapter: 'list', ringRadius: 'pill' },
   { id: 'list_search', chapter: 'list', ringRadius: 20 },

@@ -8,6 +8,7 @@
     "entry_label": "Getting started",
     "list_intro_title": "Social is your inbox",
     "list_intro_body": "Every conversation lives here: friends you added, and people you contacted from a Buddy post.",
+    "list_intro_body_no_buddy": "Every conversation lives here: friends you added, and your groups.",
     "list_tabs_title": "Friends and Buddy are separate",
     "list_tabs_body": "Friends holds friend chats and groups. Buddy holds one-to-one chats that started from a Buddy post, with no friend request needed.",
     "list_self_chat_title": "A notebook only you can see",

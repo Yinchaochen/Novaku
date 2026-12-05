@@ -8,6 +8,7 @@
     "entry_label": "Erste Schritte",
     "list_intro_title": "Social ist dein Postfach",
     "list_intro_body": "Hier liegen alle Unterhaltungen: Leute, die du hinzugefügt hast, und Leute, die du über einen Buddy-Beitrag kontaktiert hast.",
+    "list_intro_body_no_buddy": "Hier liegen alle Unterhaltungen: Leute, die du hinzugefügt hast, und deine Gruppen.",
     "list_tabs_title": "Friends und Buddy sind getrennt",
     "list_tabs_body": "Friends enthält Freundschafts-Chats und Gruppen. Buddy enthält Einzelchats aus einem Buddy-Beitrag, ganz ohne Freundschaftsanfrage.",
     "list_self_chat_title": "Ein Notizbuch nur für dich",

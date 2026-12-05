@@ -13,6 +13,7 @@ import {
   prevSocialStep,
 } from '../socialGuide';
 import { useSocialGuide } from '../useSocialGuide';
+import { BUDDY_VISIBLE } from '../../../lib/hiddenFeatures';
 import { useSocialGuideStore } from '../../../store/socialGuideStore';
 import { useBuddyGuideStore } from '../../../store/buddyGuideStore';
 
@@ -26,8 +27,14 @@ describe('social guide step model', () => {
   });
 
   it('numbers steps within their own chapter', () => {
-    expect(socialStepPosition('list_intro')).toEqual({ index: 0, total: 6 });
+    expect(socialStepPosition('list_intro')).toEqual({ index: 0, total: BUDDY_VISIBLE ? 6 : 5 });
     expect(socialStepPosition('event_title').index).toBe(0);
+  });
+
+  it('points at the Friends / Buddy switch only while Buddy is shown', () => {
+    // A tester followed that switch to Buddy after the tab itself was hidden (2026-12-04).
+    const list = socialChapterSteps('list').map((meta) => meta.id);
+    expect(list.includes('list_tabs')).toBe(BUDDY_VISIBLE);
   });
 
   it('does not walk across a chapter boundary', () => {
