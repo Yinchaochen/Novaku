@@ -252,6 +252,8 @@ export default function PlazaSearchScreen() {
             returnKeyType="search"
             onSubmitEditing={() => submit()}
             autoFocus
+            // iOS: an explicit paragraph style stops a reused input view's old lineHeight from pushing the placeholder down (facebook/react-native#59132)
+            lineBreakModeIOS="tail"
             testID="plaza-search.input"
           />
           {rawQuery ? (
