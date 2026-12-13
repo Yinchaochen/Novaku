@@ -20,6 +20,7 @@ import { render } from '@testing-library/react-native';
 import { CommunityPostCard } from '../CommunityPostCard';
 import * as PostCoverModule from '../../../components/community/PostCover';
 import * as PosterCoverModule from '../../../components/community/PosterCover';
+import * as ShopCoverModule from '../../../components/community/ShopCover';
 import type { CommunityPost } from '../useCommunity';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -28,7 +29,10 @@ jest.mock('expo-image', () => {
   return { Image: (props: object) => <View testID="expo-image" {...props} /> };
 });
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('../../../hooks/useCoverFaceReady', () => ({ useCoverFaceReady: () => true }));
+jest.mock('../../../hooks/useCoverFaceReady', () => ({
+  useCoverFaceReady: () => true,
+  useCoverFacesReady: () => undefined,
+}));
 jest.mock('../../../store/authStore', () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({ user: { id: 'viewer-1' } }),
@@ -60,6 +64,11 @@ jest.mock('../../../context/LanguageContext', () => ({
         show_translation: 'Show translation',
       },
       video: { status_rejected: 'Rejected', status_in_review: 'In review' },
+      merchant: {
+        category_bakery: 'Bakery',
+        opened_since: 'Open since {date}',
+        ask_in_shop: 'Ask in the shop',
+      },
     },
   }),
 }));
@@ -286,6 +295,75 @@ describe('CommunityPostCard', () => {
       const { poster, text } = spies();
       await render(<CommunityPostCard post={posterPost({ cover_spec: { ...coverSpec, v: 2 } })} />);
       expect(poster).not.toHaveBeenCalled();
+      expect(text).toHaveBeenCalled();
+    });
+  });
+
+  describe('a shop announcement', () => {
+    const shopSpec = {
+      v: 1,
+      shop: {
+        merchant_user_id: 'm1',
+        template: 'arch',
+        name: 'Bäckerei Morgenrot',
+        kind: 'physical',
+        category: 'bakery',
+        category_other: null,
+        category_label: null,
+        street: 'Weserstraße 12',
+        city: 'Berlin',
+        website_host: null,
+        opened_year: 2019,
+        opened_month: 3,
+      },
+    };
+    const products = [
+      {
+        id: 'prod-1',
+        merchant_user_id: 'm1',
+        name: 'Franzbrötchen',
+        price_gross_cents: 280,
+        currency: 'EUR',
+        cover_url: null,
+        status: 'active',
+      },
+    ];
+    const shopPost = (overrides: Partial<CommunityPost> = {}) =>
+      makePost({ media_items: [], cover_spec: shopSpec, products, cover_palette: 6, ...overrides } as Partial<CommunityPost>);
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('draws the shop from its spec and products, in the template the backend chose', async () => {
+      const shop = jest.spyOn(ShopCoverModule, 'ShopCover');
+      const text = jest.spyOn(PostCoverModule, 'PostCover');
+      await render(<CommunityPostCard post={shopPost()} columnWidth={490} />);
+      expect(shop.mock.calls[0][0]).toMatchObject({
+        shop: shopSpec.shop,
+        template: 'arch',
+        products,
+        palette: 6,
+        width: 484,
+      });
+      expect(text).not.toHaveBeenCalled();
+    });
+
+    it('pins the height before layout, like the poster', async () => {
+      const tree = await render(<CommunityPostCard post={shopPost()} />);
+      expect(tree.getByTestId('plaza.card.shop').props.style).toMatchObject({ aspectRatio: 3 / 4 });
+    });
+
+    it('leaves a post with a picture on its picture', async () => {
+      const shop = jest.spyOn(ShopCoverModule, 'ShopCover');
+      const post = makePost({ cover_spec: shopSpec } as Partial<CommunityPost>);
+      await render(<CommunityPostCard post={post} />);
+      expect(shop).not.toHaveBeenCalled();
+    });
+
+    it('draws the text cover for a spec from a newer app', async () => {
+      const shop = jest.spyOn(ShopCoverModule, 'ShopCover');
+      const text = jest.spyOn(PostCoverModule, 'PostCover');
+      await render(<CommunityPostCard post={shopPost({ cover_spec: { ...shopSpec, v: 2 } } as Partial<CommunityPost>)} />);
+      expect(shop).not.toHaveBeenCalled();
       expect(text).toHaveBeenCalled();
     });
   });

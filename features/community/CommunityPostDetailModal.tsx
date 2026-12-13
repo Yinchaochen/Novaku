@@ -34,7 +34,9 @@ import { requireSignIn } from '../../store/signInPromptStore';
 import { paginateBody } from '../../lib/coverPages';
 import { PostCover } from '../../components/community/PostCover';
 import { PosterCover } from '../../components/community/PosterCover';
+import { ShopCover } from '../../components/community/ShopCover';
 import { posterOf } from '../../lib/posterCover';
+import { shopOf } from '../../lib/shopCover';
 import { PostUpdateBanner } from '../../components/community/PostUpdateBanner';
 import { PostCoverPage } from '../../components/community/PostCoverPage';
 import { formatDisplayLocation } from '../../lib/displayLocation';
@@ -146,6 +148,7 @@ function PostCoverPager({ post, maxWidth }: { post: CommunityPost; maxWidth: num
   const poster = useMemo(() => posterOf(post), [post.cover_spec, post.translated_cover_word]);
   const [failedPoster, setFailedPoster] = useState<string | null>(null);
   const posterKey = poster ? String(poster.spec.base) : null;
+  const shop = useMemo(() => (poster ? null : shopOf(post)), [poster, post.cover_spec]);
   const total = pages.length + 1;
   const width = Math.min(maxWidth, 520);
 
@@ -161,6 +164,22 @@ function PostCoverPager({ post, maxWidth }: { post: CommunityPost; maxWidth: num
             title={post.translated_title ?? post.title}
             width={width}
             onError={() => setFailedPoster(posterKey)}
+          />
+        </View>
+      </View>
+    );
+  }
+  if (shop) {
+    return (
+      <View style={{ alignItems: 'center', paddingTop: 12 }}>
+        <View style={{ width, borderRadius: 16, overflow: 'hidden' }}>
+          <ShopCover
+            shop={shop.shop}
+            template={shop.template}
+            products={post.products ?? []}
+            translatedWord={post.translated_cover_word}
+            palette={post.cover_palette ?? 0}
+            width={width}
           />
         </View>
       </View>

@@ -35,3 +35,13 @@ for i in $(seq 31 42); do
   sleep 5
   shoot "$i-poster"
 done
+
+# The shop announcements (D-202): magazine and arch, with a photo and without.
+adb shell am start -W -a android.intent.action.VIEW -d "postervia://dev/plaza-cover?shop=1" app.novaku.mobile
+sleep 30
+shoot 50-shop
+for i in $(seq 51 56); do
+  adb shell input swipe 540 1900 540 700 700
+  sleep 5
+  shoot "$i-shop"
+done

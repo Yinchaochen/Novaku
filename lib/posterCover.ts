@@ -1,6 +1,7 @@
 import { COVER_FACES, faceText, pickFace, type CoverFace } from './coverFonts';
 import { resolveMediaUrl } from './media';
 import { wrappedLines } from './postCover';
+import type { ShopSpec } from './shopCover';
 
 /**
  * The poster cover: a photo, a big word and a cut-out subject standing in front
@@ -44,6 +45,8 @@ export interface PosterSpec {
 export interface CoverSpecWire {
   v: number;
   poster?: (PosterSpec & { word: string }) | null;
+  /** A Postervia Shops announcement (D-202), drawn by components/community/ShopCover.tsx. */
+  shop?: ShopSpec | null;
 }
 
 export const POSTER_ASPECT = 3 / 4;

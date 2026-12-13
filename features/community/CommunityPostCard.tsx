@@ -24,7 +24,9 @@ import {
 } from './useCommunity';
 import { PostCover } from '../../components/community/PostCover';
 import { PosterCover } from '../../components/community/PosterCover';
+import { ShopCover } from '../../components/community/ShopCover';
 import { POSTER_ASPECT, posterOf } from '../../lib/posterCover';
+import { SHOP_ASPECT, shopOf } from '../../lib/shopCover';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { ShopChip } from '../../components/merchant/ShopChip';
 import type { CardOrigin } from './CommunityPostDetailModal';
@@ -254,6 +256,10 @@ export function CommunityPostCard({ post, onPress, titleHighlight, columnWidth }
     [post.media_items, post.cover_spec, post.translated_cover_word],
   );
   const posterKey = poster ? String(poster.spec.base) : null;
+  const shop = useMemo(
+    () => (post.media_items[0] || poster ? null : shopOf(post)),
+    [post.media_items, poster, post.cover_spec],
+  );
 
   // Card-level "..." menu: per-user hide so the post stops showing on this user's feed.
   // Own posts skip this entry — you can't hide yourself from yourself.
@@ -417,6 +423,23 @@ export function CommunityPostCard({ post, onPress, titleHighlight, columnWidth }
               title={post.translated_title ?? post.title}
               width={coverWidth}
               onError={() => setFailedCoverUrl(posterKey)}
+            />
+          </View>
+        ) : shop ? (
+          // A shop announcement (D-202): drawn from the shop and its products,
+          // 3:4 like the poster and pinned the same way.
+          <View
+            testID="plaza.card.shop"
+            style={{ aspectRatio: SHOP_ASPECT }}
+            onLayout={(event) => setCoverWidth(event.nativeEvent.layout.width)}
+          >
+            <ShopCover
+              shop={shop.shop}
+              template={shop.template}
+              products={post.products ?? []}
+              translatedWord={post.translated_cover_word}
+              palette={post.cover_palette ?? 0}
+              width={coverWidth}
             />
           </View>
         ) : (

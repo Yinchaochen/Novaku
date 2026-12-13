@@ -6,10 +6,13 @@ import { Screen } from '../../components/Screen';
 import { SectionLabel } from '../../components/SectionLabel';
 import { PostCover } from '../../components/community/PostCover';
 import { PosterCover } from '../../components/community/PosterCover';
+import { ShopCover } from '../../components/community/ShopCover';
 import { CommunityPostCard } from '../../features/community/CommunityPostCard';
 import type { CommunityPost } from '../../features/community/useCommunity';
 import { COVER_PACK_IDS, COVER_TEMPLATE_IDS, COVER_TEMPLATES } from '../../lib/postCover';
 import type { PosterSpec } from '../../lib/posterCover';
+import { SOFT_HYPHEN, type ShopSpec, type ShopTemplate } from '../../lib/shopCover';
+import type { ProductCard } from '../../features/merchants/types';
 import { paginateBody } from '../../lib/coverPages';
 import { PostCoverPage } from '../../components/community/PostCoverPage';
 import { colors } from '../../theme/tokens';
@@ -572,8 +575,215 @@ function PosterRows() {
   );
 }
 
+/*
+ * Shop announcements (D-202): the magazine cover and the arch, each with a
+ * product photo and without. The category and "open since" follow the app's
+ * language; switch it in the settings to see de and zh. Photos are Wikimedia
+ * Commons thumbnails (CC BY-SA, credits in outputs/shop-cover-templates-2026-12).
+ */
+const COMMONS = 'https://thumb.wikimedia.org/wikipedia/commons/thumb';
+const SHOP_PHOTOS = {
+  pastry: `${COMMONS}/d/d3/Franzbroetchen.wmt.jpg/500px-Franzbroetchen.wmt.jpg`,
+  coffee: `${COMMONS}/6/6b/Flat_white_coffee_with_pretty_feather_pattern.jpg/500px-Flat_white_coffee_with_pretty_feather_pattern.jpg`,
+  ceramics: `${COMMONS}/1/1c/Handmade_Ceramic_Mugs_%28made_and_photographed_by_Liina_Potter%29.jpg/500px-Handmade_Ceramic_Mugs_%28made_and_photographed_by_Liina_Potter%29.jpg`,
+  polo: `${COMMONS}/f/fc/Pineapple_bun_with_butter_from_Kim_Kee_Cafe.jpg/500px-Pineapple_bun_with_butter_from_Kim_Kee_Cafe.jpg`,
+};
+
+function shopSpec(over: Partial<ShopSpec>): ShopSpec {
+  return {
+    merchant_user_id: 'dev-shop',
+    template: 'magazine',
+    name: 'Bäckerei Morgenrot',
+    kind: 'physical',
+    category: 'bakery',
+    category_other: null,
+    category_label: null,
+    street: 'Weserstraße 12',
+    city: 'Berlin',
+    website_host: null,
+    opened_year: 2019,
+    opened_month: 3,
+    ...over,
+  };
+}
+
+function shopProducts(items: [string, number | null, string | null][]): ProductCard[] {
+  return items.map(([name, cents, photo], index) => ({
+    id: `dev-product-${index}`,
+    merchant_user_id: 'dev-shop',
+    name,
+    price_gross_cents: cents,
+    currency: 'EUR',
+    cover_url: photo,
+    status: 'active',
+  })) as ProductCard[];
+}
+
+const BAKERY = shopProducts([
+  ['Franzbrötchen', 280, SHOP_PHOTOS.pastry],
+  ['Sauerteigbrot', 650, null],
+  ['Filterkaffee', null, null],
+]);
+const TEAHOUSE = shopProducts([
+  ['菠萝油', 390, SHOP_PHOTOS.polo],
+  ['叉烧饭', 1290, null],
+  ['港式奶茶', 450, null],
+]);
+
+const SHOP_SAMPLES: { label: string; shop: ShopSpec; products: ProductCard[]; word?: string; palette: number }[] = [
+  { label: 'bakery · photo', shop: shopSpec({}), products: BAKERY, palette: 0 },
+  {
+    label: 'own category · long compound · no photo',
+    shop: shopSpec({
+      name: `Änderungs${SOFT_HYPHEN}schneiderei Ayşe`,
+      category: 'other',
+      category_other: 'Schneiderei',
+      category_label: 'Tailor',
+      street: 'Sonnenallee 88',
+      opened_year: 2008,
+    }),
+    products: shopProducts([
+      ['Hose kürzen', 1200, null],
+      ['Reißverschluss ersetzen', 1800, null],
+      ['Kleid ändern', null, null],
+    ]),
+    palette: 1,
+  },
+  { label: 'Chinese · photo', shop: shopSpec({ name: '广州玫瑰茶餐厅', category: 'restaurant', street: 'Kantstraße 30' }), products: TEAHOUSE, palette: 2 },
+  {
+    label: 'online · no prices',
+    shop: shopSpec({
+      name: 'Kaya Keramik',
+      kind: 'online',
+      category: 'other',
+      category_other: 'Keramik',
+      category_label: 'Pottery',
+      street: null,
+      city: null,
+      website_host: 'kaya-keramik.de',
+      opened_year: 2021,
+    }),
+    products: shopProducts([
+      ['Becher, handgedreht', null, SHOP_PHOTOS.ceramics],
+      ['Kleine Schale', null, null],
+    ]),
+    palette: 3,
+  },
+  {
+    label: 'café · photo',
+    shop: shopSpec({ name: `Kaffeebar Zucker${SOFT_HYPHEN}bäckerin`, category: 'cafe', street: 'Pannierstraße 4' }),
+    products: shopProducts([
+      ['Flat White', 380, SHOP_PHOTOS.coffee],
+      ['Käsekuchen', 420, null],
+    ]),
+    palette: 0,
+  },
+  { label: 'no products at all', shop: shopSpec({ name: 'Morgenrot', opened_year: null }), products: [], palette: 1 },
+];
+
+function ShopCard({
+  label,
+  template,
+  width,
+  sample,
+}: {
+  label: string;
+  template: ShopTemplate;
+  width: number;
+  sample: (typeof SHOP_SAMPLES)[number];
+}) {
+  return (
+    <View testID="dev.shop" style={{ width }}>
+      <View style={{ borderRadius: 12, overflow: 'hidden' }}>
+        <ShopCover
+          shop={sample.shop}
+          template={template}
+          products={sample.products}
+          translatedWord={sample.word}
+          palette={sample.palette}
+          width={width}
+        />
+      </View>
+      <Text style={{ fontSize: 10, color: colors.textMuted, paddingTop: 4 }}>{label}</Text>
+    </View>
+  );
+}
+
+function shopPost(sample: (typeof SHOP_SAMPLES)[number], template: ShopTemplate, id: string): CommunityPost {
+  return {
+    ...PACK_POSTS[0],
+    id,
+    media_items: [],
+    title: sample.shop.name,
+    translated_title: null,
+    translated_cover_word: sample.word ?? null,
+    cover_palette: sample.palette,
+    cover_spec: { v: 1, shop: { ...sample.shop, template } },
+    products: sample.products,
+  } as CommunityPost;
+}
+
+function ShopRows() {
+  return (
+    <View>
+      {(['magazine', 'arch'] as const).map((template) => (
+        <View key={template}>
+          <SectionLabel>{`Shop announcement — ${template}`}</SectionLabel>
+          <ScrollView horizontal contentContainerStyle={{ gap: 10, paddingHorizontal: 10, alignItems: 'flex-start' }}>
+            {SHOP_SAMPLES.map((sample) => (
+              <ShopCard key={sample.label} label={sample.label} template={template} width={184.5} sample={sample} />
+            ))}
+          </ScrollView>
+        </View>
+      ))}
+
+      <SectionLabel>The smallest phone, a wide column</SectionLabel>
+      <ScrollView horizontal contentContainerStyle={{ gap: 10, paddingHorizontal: 10, alignItems: 'flex-start' }}>
+        <ShopCard label="magazine · 148dp" template="magazine" width={148} sample={SHOP_SAMPLES[1]} />
+        <ShopCard label="arch · 148dp" template="arch" width={148} sample={SHOP_SAMPLES[1]} />
+        <ShopCard label="magazine · 490dp" template="magazine" width={490} sample={SHOP_SAMPLES[0]} />
+      </ScrollView>
+
+      <SectionLabel>The real feed card — the two covers side by side in one phone column</SectionLabel>
+      <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 10, alignItems: 'flex-start' }}>
+        <View style={{ width: 184.5 }} testID="dev.shop.card">
+          <CommunityPostCard post={shopPost(SHOP_SAMPLES[0], 'magazine', 'shop-a')} onPress={() => {}} columnWidth={190.5} />
+        </View>
+        <View style={{ width: 184.5 }} testID="dev.shop.card">
+          <CommunityPostCard post={shopPost(SHOP_SAMPLES[2], 'arch', 'shop-b')} onPress={() => {}} columnWidth={190.5} />
+        </View>
+      </View>
+
+      <SectionLabel>A photo that never arrives — the cover without a photo</SectionLabel>
+      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 10, alignItems: 'flex-start' }}>
+        {(['magazine', 'arch'] as const).map((template) => (
+          <ShopCard
+            key={template}
+            label={`${template} · dead photo`}
+            template={template}
+            width={184.5}
+            sample={{
+              ...SHOP_SAMPLES[0],
+              products: shopProducts([['Franzbrötchen', 280, 'https://media.postervia.app/products/gone.jpg']]),
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export default function PlazaCoverGallery() {
-  const { wall, poster } = useLocalSearchParams<{ wall?: string; poster?: string }>();
+  const { wall, poster, shop } = useLocalSearchParams<{ wall?: string; poster?: string; shop?: string }>();
+  if (shop) {
+    return (
+      <Screen>
+        <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
+          <ShopRows />
+        </ScrollView>
+      </Screen>
+    );
+  }
   if (poster) {
     return (
       <Screen>

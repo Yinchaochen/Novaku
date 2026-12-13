@@ -293,7 +293,7 @@ function toHex(rgb: number[]): string {
 }
 
 /** Mix `hex` toward `target` by t. t=0 keeps the colour, t=1 is the target. */
-function mix(hex: string, target: string, t: number): string {
+export function mix(hex: string, target: string, t: number): string {
   const a = channels(hex);
   const b = channels(target);
   return toHex(a.map((c, i) => c + (b[i] - c) * t));

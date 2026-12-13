@@ -27,3 +27,26 @@ export function useCoverFaceReady(face: CoverFace | null): boolean {
   }, [face, loaded]);
   return loaded;
 }
+
+/**
+ * The same for every face a cover draws with: asks for the ones not loaded
+ * yet and redraws once they all land. The cover reads `coverFaceLoaded` as it
+ * renders, so until then it sets those strings in the system face.
+ */
+export function useCoverFacesReady(faces: readonly CoverFace[]): void {
+  const [, redraw] = useState(0);
+  const missing = faces.filter((face) => !coverFaceLoaded(face)).join('|');
+  useEffect(() => {
+    if (!missing) return;
+    let live = true;
+    Promise.all(missing.split('|').map((face) => loadCoverFace(face as CoverFace))).then(
+      () => {
+        if (live) redraw((n) => n + 1);
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [missing]);
+}

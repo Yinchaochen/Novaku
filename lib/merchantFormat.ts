@@ -85,6 +85,15 @@ export function hhmm(totalMinutes: number): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+/** "2019" in the reader's language ("2019年" in Chinese), for a shop's cover (D-202). */
+export function formatOpenedYear(year: number, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { year: 'numeric' }).format(new Date(year, 5, 1));
+  } catch {
+    return String(year);
+  }
+}
+
 /** "March 2019" in the reader's language, for a shop's opening month (D-200). */
 export function formatOpenedMonth(year: number, month: number, locale: string): string {
   try {
