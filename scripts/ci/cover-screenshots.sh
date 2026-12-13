@@ -27,7 +27,8 @@ for i in $(seq 2 18); do
 done
 
 # The poster covers: words measured on the device, set between two pictures.
-adb shell am start -W -a android.intent.action.VIEW -d "postervia://dev/plaza-cover?poster=1" app.novaku.mobile
+# -S restarts the app: the same route with other params keeps the last page's scroll, so it opened at the bottom.
+adb shell am start -S -W -a android.intent.action.VIEW -d "postervia://dev/plaza-cover?poster=1" app.novaku.mobile
 sleep 30
 shoot 30-poster
 for i in $(seq 31 42); do
@@ -37,7 +38,7 @@ for i in $(seq 31 42); do
 done
 
 # The shop announcements (D-202): magazine and arch, with a photo and without.
-adb shell am start -W -a android.intent.action.VIEW -d "postervia://dev/plaza-cover?shop=1" app.novaku.mobile
+adb shell am start -S -W -a android.intent.action.VIEW -d "postervia://dev/plaza-cover?shop=1" app.novaku.mobile
 sleep 30
 shoot 50-shop
 for i in $(seq 51 56); do
